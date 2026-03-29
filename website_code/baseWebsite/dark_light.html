@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Ingeniería Eléctrica</title>
+
+    <style>
+        :root {
+
+            --bg: #0b0f1a;
+            --text: #ffffff;
+            --card: #141a2b;
+            --accent: #00d4ff;
+
+        }
+
+        .light {
+
+            --bg: #f7f9fc;
+            --text: #0b0f1a;
+            --card: #ffffff;
+            --accent: #007BFF;
+
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            transition: 0.3s;
+            overflow-x: hidden;
+        }
+
+        canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: -1;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        header {
+
+            position: fixed;
+            width: 100%;
+            top: 0;
+
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+
+            padding: 20px;
+
+            z-index: 10;
+
+        }
+
+        nav {
+
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+
+        }
+
+        .logo {
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+
+        .menu a {
+            margin-left: 20px;
+            text-decoration: none;
+            color: var(--text);
+        }
+
+        .toggle {
+
+            cursor: pointer;
+            border: 1px solid var(--accent);
+            padding: 6px 12px;
+            border-radius: 20px;
+
+        }
+
+        .hero {
+
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            text-align: center;
+
+        }
+
+        .hero h1 {
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+
+        .hero p {
+            opacity: 0.8;
+            margin-bottom: 30px;
+        }
+
+        .btn {
+
+            padding: 14px 28px;
+            background: var(--accent);
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 10px;
+            color: white;
+            font-weight: bold;
+
+        }
+
+        .section {
+
+            padding: 120px 0;
+
+        }
+
+        .section-title {
+
+            text-align: center;
+            font-size: 32px;
+            margin-bottom: 60px;
+
+        }
+
+        .grid {
+
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+
+        }
+
+        .card {
+
+            background: var(--card);
+            padding: 30px;
+            border-radius: 10px;
+
+            transition: 0.3s;
+
+            position: relative;
+
+        }
+
+        .card:hover {
+
+            transform: translateY(-5px);
+
+            box-shadow: 0 0 15px var(--accent);
+
+        }
+
+        .process {
+
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+
+        }
+
+        .step {
+
+            width: 200px;
+            margin: 20px;
+            text-align: center;
+
+        }
+
+        .cta {
+
+            background: var(--accent);
+            color: white;
+            text-align: center;
+            padding: 80px 20px;
+
+        }
+
+        footer {
+
+            text-align: center;
+            padding: 40px;
+            opacity: 0.6;
+
+        }
+
+        .whatsapp {
+
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+
+            background: #25D366;
+
+            color: white;
+
+            padding: 16px 20px;
+
+            border-radius: 40px;
+
+            text-decoration: none;
+
+            font-weight: bold;
+
+        }
+    </style>
+</head>
+
+<body>
+
+    <canvas id="electric"></canvas>
+
+    <header>
+
+        <div class="container">
+
+            <nav>
+
+                <div class="logo">
+                    JYR Ingeniería
+                </div>
+
+                <div class="menu">
+
+                    <a href="#">Servicios</a>
+                    <a href="#">Proyectos</a>
+                    <a href="#">Contacto</a>
+
+                    <span class="toggle" onclick="toggleTheme()">
+                        🌙 / ☀
+                    </span>
+
+                </div>
+
+            </nav>
+
+        </div>
+
+    </header>
+
+    <section class="hero">
+
+        <div class="container">
+
+            <h1>
+                Ingeniería e Instalaciones Eléctricas Certificadas
+            </h1>
+
+            <p>
+                Diseñamos, instalamos y certificamos sistemas eléctricos para hogares y empresas.
+            </p>
+
+            <button class="btn">
+                Cotizar proyecto
+            </button>
+
+            <button class="btn">
+                Ver servicios
+            </button>
+
+        </div>
+
+    </section>
+
+    <section class="section">
+
+        <h2 class="section-title">
+            Servicios
+        </h2>
+
+        <div class="container grid">
+
+            <div class="card">
+                <h3>Instalaciones eléctricas</h3>
+                <p>
+                    Instalaciones completas residenciales y comerciales.
+                </p>
+            </div>
+
+            <div class="card">
+                <h3>Proyectos eléctricos</h3>
+                <p>
+                    Diseño de planos eléctricos certificados.
+                </p>
+            </div>
+
+            <div class="card">
+                <h3>Cambio de tableros</h3>
+                <p>
+                    Modernización de sistemas eléctricos.
+                </p>
+            </div>
+
+            <div class="card">
+                <h3>Certificación SEC</h3>
+                <p>
+                    Regularización de instalaciones eléctricas.
+                </p>
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="section">
+
+        <h2 class="section-title">
+            Nuestro proceso
+        </h2>
+
+        <div class="container process">
+
+            <div class="step">
+                <h3>1</h3>
+                Contacto
+            </div>
+
+            <div class="step">
+                <h3>2</h3>
+                Evaluación
+            </div>
+
+            <div class="step">
+                <h3>3</h3>
+                Presupuesto
+            </div>
+
+            <div class="step">
+                <h3>4</h3>
+                Instalación
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="cta">
+
+        <h2>
+            ¿Necesitas un proyecto eléctrico?
+        </h2>
+
+        <br>
+
+        <button class="btn">
+            Solicitar cotización
+        </button>
+
+    </section>
+
+    <footer>
+
+        Ingeniería eléctrica certificada • Santiago
+
+    </footer>
+
+    <a class="whatsapp" href="#">
+        WhatsApp
+    </a>
+
+    <script>
+
+        function toggleTheme() {
+
+            document.body.classList.toggle("light")
+
+        }
+
+        const canvas = document.getElementById("electric")
+
+        const ctx = canvas.getContext("2d")
+
+        canvas.width = window.innerWidth
+        canvas.height = window.innerHeight
+
+        let nodes = []
+
+        for (let i = 0; i < 80; i++) {
+
+            nodes.push({
+
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                vx: (Math.random() - 0.5) * 0.5,
+                vy: (Math.random() - 0.5) * 0.5
+
+            })
+
+        }
+
+        let mouse = { x: 0, y: 0 }
+
+        window.addEventListener("mousemove", e => {
+
+            mouse.x = e.x
+            mouse.y = e.y
+
+        })
+
+        function animate() {
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height)
+
+            nodes.forEach(n => {
+
+                n.x += n.vx
+                n.y += n.vy
+
+                if (n.x < 0 || n.x > canvas.width) n.vx *= -1
+                if (n.y < 0 || n.y > canvas.height) n.vy *= -1
+
+                ctx.beginPath()
+                ctx.arc(n.x, n.y, 2, 0, Math.PI * 2)
+
+                ctx.fillStyle = "#00d4ff"
+                ctx.fill()
+
+                let dx = n.x - mouse.x
+                let dy = n.y - mouse.y
+
+                let dist = Math.sqrt(dx * dx + dy * dy)
+
+                if (dist < 120) {
+
+                    ctx.beginPath()
+
+                    ctx.moveTo(n.x, n.y)
+
+                    ctx.lineTo(mouse.x, mouse.y)
+
+                    ctx.strokeStyle = "rgba(0,212,255,0.4)"
+
+                    ctx.stroke()
+
+                }
+
+            })
+
+            for (let i = 0; i < nodes.length; i++) {
+
+                for (let j = i + 1; j < nodes.length; j++) {
+
+                    let dx = nodes[i].x - nodes[j].x
+                    let dy = nodes[i].y - nodes[j].y
+
+                    let dist = Math.sqrt(dx * dx + dy * dy)
+
+                    if (dist < 100) {
+
+                        ctx.beginPath()
+
+                        ctx.moveTo(nodes[i].x, nodes[i].y)
+
+                        ctx.lineTo(nodes[j].x, nodes[j].y)
+
+                        ctx.strokeStyle = "rgba(0,212,255,0.15)"
+
+                        ctx.stroke()
+
+                    }
+
+                }
+
+            }
+
+            requestAnimationFrame(animate)
+
+        }
+
+        animate()
+
+    </script>
+
+</body>
+
+</html>

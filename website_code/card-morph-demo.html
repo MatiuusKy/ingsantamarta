@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Card Morph — Santa Marta Demo</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ─── RESET & TOKENS ─── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#08101E;
+  --navy-mid:#0C1828;
+  --navy-lt:#112040;
+  --yellow:#FFC300;
+  --white:#ffffff;
+  --w70:rgba(255,255,255,.7);
+  --w50:rgba(255,255,255,.5);
+  --w30:rgba(255,255,255,.25);
+  --w08:rgba(255,255,255,.08);
+  --border:rgba(255,255,255,.07);
+  --yborder:rgba(255,195,0,.18);
+  --r:12px;
+  --ease-out:cubic-bezier(.4,0,.2,1);
+  --ease-in:cubic-bezier(.4,0,.6,1);
+  --ease-spring:cubic-bezier(.22,1,.36,1);
+}
+
+html{scroll-behavior:smooth}
+
+body{
+  font-family:'Inter',sans-serif;
+  background:var(--navy);
+  color:var(--white);
+  min-height:100vh;
+  padding:72px 40px 100px;
+  overflow-x:hidden;
+}
+
+/* ─── PAGE HEADER ─── */
+.page-header{
+  text-align:center;
+  max-width:560px;
+  margin:0 auto 64px;
+}
+
+.page-header .label{
+  display:inline-block;
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:3px;
+  text-transform:uppercase;
+  color:var(--yellow);
+  margin-bottom:18px;
+  padding:5px 14px;
+  border:1px solid var(--yborder);
+  border-radius:100px;
+  background:rgba(255,195,0,.06);
+}
+
+.page-header h1{
+  font-family:'Poppins',sans-serif;
+  font-size:clamp(30px,5vw,46px);
+  font-weight:800;
+  letter-spacing:-1px;
+  line-height:1.1;
+  margin-bottom:14px;
+}
+
+.page-header h1 span{color:var(--yellow)}
+
+.page-header p{
+  font-size:15px;
+  color:var(--w70);
+  line-height:1.7;
+}
+
+/* ─── GRID ─── */
+.cards-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:18px;
+  max-width:860px;
+  margin:0 auto;
+}
+
+@media(max-width:680px){
+  .cards-grid{grid-template-columns:1fr 1fr}
+}
+
+@media(max-width:420px){
+  .cards-grid{grid-template-columns:1fr}
+}
+
+/* ─── SERVICE CARD ─── */
+.svc-card{
+  background:var(--navy-mid);
+  border:1px solid var(--border);
+  border-radius:var(--r);
+  padding:30px 24px 26px;
+  cursor:pointer;
+  position:relative;
+  overflow:hidden;
+  transition:transform .32s var(--ease-out), box-shadow .32s var(--ease-out), border-color .3s;
+  will-change:transform;
+  user-select:none;
+  -webkit-tap-highlight-color:transparent;
+}
+
+/* bottom yellow bar */
+.svc-card::after{
+  content:'';
+  position:absolute;
+  bottom:0;left:0;
+  width:0;height:2px;
+  background:var(--yellow);
+  transition:width .4s var(--ease-out);
+}
+
+.svc-card:hover{
+  transform:translateY(-7px);
+  box-shadow:0 28px 56px rgba(0,0,0,.55),0 0 0 1px rgba(255,195,0,.12);
+  border-color:var(--yborder);
+}
+
+.svc-card:hover::after{width:100%}
+
+/* spotlight glow */
+.svc-card .card-glow{
+  position:absolute;inset:0;
+  border-radius:inherit;
+  pointer-events:none;
+  opacity:0;
+  transition:opacity .4s;
+  background:radial-gradient(260px 260px at calc(var(--mx,0)*1px) calc(var(--my,0)*1px),
+    rgba(255,195,0,.09) 0%,transparent 70%);
+}
+
+.svc-card:hover .card-glow{opacity:1}
+
+.svc-card.card-ghost{
+  visibility:hidden;
+  pointer-events:none;
+}
+
+/* card number */
+.card-num{
+  font-family:'Poppins',sans-serif;
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:3px;
+  color:var(--w30);
+  margin-bottom:16px;
+}
+
+/* card icon */
+.card-icon{
+  width:46px;height:46px;
+  border:1.5px solid rgba(255,195,0,.28);
+  border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--yellow);
+  margin-bottom:16px;
+  transition:transform .3s var(--ease-out), border-color .3s;
+}
+
+.svc-card:hover .card-icon{
+  transform:rotate(6deg) scale(1.05);
+  border-color:rgba(255,195,0,.65);
+}
+
+.card-title{
+  font-size:16px;
+  font-weight:700;
+  margin-bottom:8px;
+  line-height:1.3;
+}
+
+.card-desc{
+  font-size:13px;
+  color:var(--w70);
+  line-height:1.6;
+  margin-bottom:20px;
+}
+
+.card-cta{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:1.5px;
+  text-transform:uppercase;
+  color:var(--w30);
+  transition:color .3s, gap .3s;
+}
+
+.svc-card:hover .card-cta{
+  color:var(--yellow);
+  gap:10px;
+}
+
+/* ─── OVERLAY ─── */
+.morph-overlay{
+  position:fixed;inset:0;
+  background:rgba(4,8,18,.88);
+  backdrop-filter:blur(6px);
+  -webkit-backdrop-filter:blur(6px);
+  opacity:0;
+  pointer-events:none;
+  transition:opacity 380ms var(--ease-out);
+  z-index:200;
+}
+.morph-overlay.active{
+  opacity:1;
+  pointer-events:all;
+}
+
+/* ─── EXPANDED PANEL ─── */
+.morph-panel{
+  position:fixed;
+  background:var(--navy-mid);
+  border:1px solid rgba(255,195,0,.14);
+  border-radius:20px;
+  box-shadow:
+    0 60px 140px rgba(0,0,0,.7),
+    0 0 0 1px rgba(255,255,255,.04),
+    inset 0 1px 0 rgba(255,255,255,.06);
+  overflow:hidden;
+  z-index:201;
+  display:none;
+  will-change:transform;
+  transform-origin:top left;
+}
+
+/* content scroll area */
+.panel-scroll{
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  padding:44px 48px 48px;
+}
+
+.panel-scroll::-webkit-scrollbar{width:3px}
+.panel-scroll::-webkit-scrollbar-track{background:transparent}
+.panel-scroll::-webkit-scrollbar-thumb{background:rgba(255,195,0,.25);border-radius:2px}
+
+/* ── panel content (hidden during morph) ── */
+.panel-content{
+  opacity:0;
+  transition:opacity 260ms var(--ease-out);
+}
+.panel-content.reveal{opacity:1}
+
+/* close button */
+.panel-close{
+  position:absolute;
+  top:16px;right:16px;
+  width:38px;height:38px;
+  border-radius:50%;
+  border:1px solid var(--border);
+  background:var(--w08);
+  color:var(--w70);
+  cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:background .2s, color .2s, transform .25s var(--ease-spring), border-color .2s;
+  z-index:10;
+}
+
+.panel-close:hover{
+  background:rgba(255,195,0,.14);
+  border-color:var(--yborder);
+  color:var(--yellow);
+  transform:rotate(90deg) scale(1.05);
+}
+
+/* panel category */
+.panel-category{
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:3px;
+  text-transform:uppercase;
+  color:var(--yellow);
+  margin-bottom:14px;
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  opacity:0;
+  transform:translateY(8px);
+  transition:opacity .3s var(--ease-out), transform .3s var(--ease-out);
+  transition-delay:0s;
+}
+
+.panel-category::before{
+  content:'';
+  display:block;
+  width:20px;height:1.5px;
+  background:var(--yellow);
+  border-radius:1px;
+}
+
+.panel-content.reveal .panel-category{
+  opacity:1;transform:none;transition-delay:.04s;
+}
+
+/* panel heading row */
+.panel-heading{
+  display:flex;
+  align-items:flex-start;
+  gap:18px;
+  margin-bottom:22px;
+  opacity:0;
+  transform:translateY(10px);
+  transition:opacity .32s var(--ease-out), transform .32s var(--ease-out);
+  transition-delay:0s;
+}
+.panel-content.reveal .panel-heading{
+  opacity:1;transform:none;transition-delay:.08s;
+}
+
+.panel-icon{
+  width:60px;height:60px;
+  border:1.5px solid rgba(255,195,0,.35);
+  border-radius:14px;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--yellow);
+  flex-shrink:0;
+  background:rgba(255,195,0,.05);
+}
+
+.panel-title{
+  font-family:'Poppins',sans-serif;
+  font-size:clamp(22px,3.5vw,32px);
+  font-weight:800;
+  line-height:1.15;
+  letter-spacing:-.6px;
+  padding-top:4px;
+}
+
+.panel-title em{
+  font-style:normal;
+  color:var(--yellow);
+}
+
+/* tags */
+.panel-tags{
+  display:flex;flex-wrap:wrap;gap:7px;
+  margin-bottom:26px;
+}
+
+.tag{
+  padding:5px 13px;
+  border-radius:100px;
+  border:1px solid rgba(255,195,0,.28);
+  background:rgba(255,195,0,.07);
+  color:rgba(255,195,0,.9);
+  font-size:11px;font-weight:600;
+  letter-spacing:.4px;
+  opacity:0;
+  transform:translateY(7px) scale(.88);
+  transition:opacity .22s var(--ease-out), transform .22s var(--ease-out);
+}
+
+.panel-content.reveal .tag:nth-child(1){opacity:1;transform:none;transition-delay:.15s}
+.panel-content.reveal .tag:nth-child(2){opacity:1;transform:none;transition-delay:.19s}
+.panel-content.reveal .tag:nth-child(3){opacity:1;transform:none;transition-delay:.23s}
+.panel-content.reveal .tag:nth-child(4){opacity:1;transform:none;transition-delay:.27s}
+.panel-content.reveal .tag:nth-child(5){opacity:1;transform:none;transition-delay:.31s}
+
+/* divider */
+.panel-divider{
+  width:36px;height:2px;
+  background:linear-gradient(90deg,var(--yellow),transparent);
+  margin-bottom:18px;
+  border-radius:1px;
+  opacity:0;
+  transition:opacity .28s var(--ease-out);
+  transition-delay:0s;
+}
+.panel-content.reveal .panel-divider{opacity:1;transition-delay:.2s}
+
+/* desc */
+.panel-desc{
+  font-size:15px;
+  color:var(--w70);
+  line-height:1.75;
+  margin-bottom:28px;
+  opacity:0;
+  transform:translateY(8px);
+  transition:opacity .3s var(--ease-out), transform .3s var(--ease-out);
+  transition-delay:0s;
+}
+.panel-content.reveal .panel-desc{opacity:1;transform:none;transition-delay:.24s}
+
+/* bullets */
+.panel-bullets{
+  list-style:none;
+  display:flex;flex-direction:column;gap:11px;
+  margin-bottom:34px;
+}
+
+.panel-bullets li{
+  display:flex;align-items:flex-start;gap:12px;
+  font-size:14px;color:var(--w70);
+  line-height:1.55;
+  opacity:0;
+  transform:translateX(-14px);
+  transition:opacity .27s var(--ease-out), transform .27s var(--ease-out);
+}
+
+.bullet-mark{
+  width:6px;height:6px;
+  border-radius:50%;
+  background:var(--yellow);
+  margin-top:6px;flex-shrink:0;
+}
+
+.panel-content.reveal .panel-bullets li:nth-child(1){opacity:1;transform:none;transition-delay:.30s}
+.panel-content.reveal .panel-bullets li:nth-child(2){opacity:1;transform:none;transition-delay:.35s}
+.panel-content.reveal .panel-bullets li:nth-child(3){opacity:1;transform:none;transition-delay:.40s}
+.panel-content.reveal .panel-bullets li:nth-child(4){opacity:1;transform:none;transition-delay:.45s}
+.panel-content.reveal .panel-bullets li:nth-child(5){opacity:1;transform:none;transition-delay:.50s}
+
+/* CTA row */
+.panel-footer{
+  border-top:1px solid var(--border);
+  padding-top:26px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  flex-wrap:wrap;
+  opacity:0;
+  transform:translateY(8px);
+  transition:opacity .3s var(--ease-out), transform .3s var(--ease-out);
+  transition-delay:0s;
+}
+.panel-content.reveal .panel-footer{opacity:1;transform:none;transition-delay:.46s}
+
+.panel-footer p{
+  font-size:13px;
+  color:var(--w30);
+}
+
+.btn-cta{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:12px 26px;
+  background:var(--yellow);
+  color:var(--navy);
+  border:none;
+  border-radius:6px;
+  font-family:'Inter',sans-serif;
+  font-size:11px;font-weight:800;
+  letter-spacing:1.5px;text-transform:uppercase;
+  cursor:pointer;
+  text-decoration:none;
+  transition:transform .2s var(--ease-spring), box-shadow .2s;
+}
+
+.btn-cta:hover{
+  transform:translateY(-2px);
+  box-shadow:0 10px 28px rgba(255,195,0,.45);
+}
+
+/* ─── LOCK BODY SCROLL ─── */
+body.panel-open{overflow:hidden}
+</style>
+</head>
+<body>
+
+<header class="page-header">
+  <span class="label">Especialistas SEC</span>
+  <h1>Nuestros <span>Servicios</span></h1>
+  <p>Instalaciones eléctricas certificadas para hogares, comercios e industria. Haz clic en un servicio para ver los detalles.</p>
+</header>
+
+<div class="cards-grid" id="cardsGrid"></div>
+
+<!-- overlay -->
+<div class="morph-overlay" id="overlay"></div>
+
+<!-- expanding panel -->
+<div class="morph-panel" id="panel">
+  <button class="panel-close" id="panelClose" aria-label="Cerrar panel">
+    <svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+      <line x1="1" y1="1" x2="12" y2="12"/>
+      <line x1="12" y1="1" x2="1" y2="12"/>
+    </svg>
+  </button>
+  <div class="panel-scroll">
+    <div class="panel-content" id="panelContent"></div>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════
+   DATA
+═══════════════════════════════════════════════ */
+const SERVICES = [
+  {
+    id: 'proyectos',
+    num: '01',
+    category: 'Diseño & Ingeniería',
+    title: 'Proyectos Eléctricos',
+    highlight: 'Proyectos',
+    shortDesc: 'Diseño y cálculo de instalaciones para todo tipo de construcción.',
+    desc: 'Diseño y cálculo profesional de instalaciones eléctricas residenciales, comerciales e industriales. Garantizamos pleno cumplimiento normativo SEC desde el primer plano, con memorias de cálculo validadas y respaldo técnico en cada etapa del proyecto.',
+    tags: ['Residencial', 'Comercial', 'Industrial', 'NSEG 5'],
+    bullets: [
+      'Memoria de cálculo eléctrico completa',
+      'Planos de instalación según normativa SEC',
+      'Coordinación con arquitecto y constructora',
+      'Revisión y aprobación garantizada',
+    ],
+    icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>`,
+  },
+  {
+    id: 'tableros',
+    num: '02',
+    category: 'Instalación & Certificación',
+    title: 'Tableros Eléctricos',
+    highlight: 'Tableros',
+    shortDesc: 'Instalación y certificación de tableros domiciliarios e industriales.',
+    desc: 'Instalación, mantención y certificación de tableros de distribución domiciliarios, comerciales e industriales. Trabajamos con materiales certificados y garantizamos el cumplimiento total de las normas de seguridad eléctrica vigentes.',
+    tags: ['Domiciliario', 'Industrial', 'Certificado', 'TE2'],
+    bullets: [
+      'Instalación de tableros monofásicos y trifásicos',
+      'Reemplazo y modernización de tableros antiguos',
+      'Coordinación de protecciones y fusibles',
+      'Certificación SEC incluida en el servicio',
+    ],
+    icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><rect x="7" y="7" width="4" height="4"/><rect x="13" y="7" width="4" height="4"/><rect x="7" y="13" width="4" height="4"/><rect x="13" y="13" width="4" height="4"/></svg>`,
+  },
+  {
+    id: 'inspeccion',
+    num: '03',
+    category: 'Verificación Técnica',
+    title: 'Inspección Técnica',
+    highlight: 'Inspección',
+    shortDesc: 'Verificación de instalaciones con informes ITO detallados.',
+    desc: 'Verificación técnica rigurosa de instalaciones eléctricas según normativa vigente. Emitimos informes ITO detallados con respaldo fotográfico, mediciones y recomendaciones priorizadas según nivel de riesgo.',
+    tags: ['ITO', 'Diagnóstico', 'Informe', 'Normativa'],
+    bullets: [
+      'Inspección visual y con equipos de medición',
+      'Informe técnico con evidencia fotográfica',
+      'Recomendaciones priorizadas por nivel de riesgo',
+      'Seguimiento de correcciones opcional',
+    ],
+    icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>`,
+  },
+  {
+    id: 'sec',
+    num: '04',
+    category: 'Trámites & Certificados',
+    title: 'Certificado SEC',
+    highlight: 'SEC',
+    shortDesc: 'Tramitación de declaraciones TE1, TE2 y TE4 ante la SEC.',
+    desc: 'Tramitación completa de declaraciones eléctricas ante la Superintendencia de Electricidad y Combustibles. Gestionamos todo el proceso con experiencia probada, desde la preparación de antecedentes hasta la aprobación final del expediente.',
+    tags: ['TE1', 'TE2', 'TE4', 'Declaración', 'SEC'],
+    bullets: [
+      'Declaración TE1 para instalaciones domiciliarias',
+      'TE2 para ampliaciones y modificaciones',
+      'TE4 para generadores y sistemas especiales',
+      'Seguimiento del expediente hasta aprobación',
+    ],
+    icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2L4 7v7c0 5 4.5 9 8 10 3.5-1 8-5 8-10V7z"/><polyline points="9 12 11 14 15 10"/></svg>`,
+  },
+  {
+    id: 'mantencion',
+    num: '05',
+    category: 'Mantenimiento',
+    title: 'Mantención Eléctrica',
+    highlight: 'Mantención',
+    shortDesc: 'Mantención preventiva y correctiva para residencias y comercios.',
+    desc: 'Servicio de mantención preventiva y correctiva para instalaciones residenciales y comerciales. Evita fallas costosas e inesperadas con revisiones periódicas programadas y un equipo técnico disponible cuando lo necesitas.',
+    tags: ['Preventiva', 'Correctiva', 'Programada', 'Residencial'],
+    bullets: [
+      'Inspección de tableros y circuitos eléctricos',
+      'Medición de aislación y continuidad de conductores',
+      'Ajuste y limpieza de conexiones y terminales',
+      'Reporte de estado con historial por visita',
+    ],
+    icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/></svg>`,
+  },
+  {
+    id: 'redes',
+    num: '06',
+    category: 'Instalaciones Domiciliarias',
+    title: 'Redes Domiciliarias',
+    highlight: 'Redes',
+    shortDesc: 'Instalación completa de redes eléctricas para obras y remodelaciones.',
+    desc: 'Instalación completa de redes eléctricas para obras nuevas y remodelaciones. Desde la acometida hasta los enchufes finales, trabajamos con materiales certificados y entregamos garantía escrita sobre la mano de obra.',
+    tags: ['Obra Nueva', 'Remodelación', 'Empalme', 'Garantía'],
+    bullets: [
+      'Trazado y tendido de conductores certificados',
+      'Instalación de acometidas eléctricas domiciliarias',
+      'Conexión de artefactos, enchufes e interruptores',
+      'Garantía de 1 año sobre mano de obra',
+    ],
+    icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>`,
+  },
+];
+
+/* ═══════════════════════════════════════════════
+   RENDER CARDS
+═══════════════════════════════════════════════ */
+const grid = document.getElementById('cardsGrid');
+
+SERVICES.forEach((svc) => {
+  const card = document.createElement('div');
+  card.className = 'svc-card';
+  card.dataset.id = svc.id;
+  card.setAttribute('role', 'button');
+  card.setAttribute('tabindex', '0');
+  card.setAttribute('aria-label', `Ver detalles: ${svc.title}`);
+
+  card.innerHTML = `
+    <div class="card-glow"></div>
+    <div class="card-num">${svc.num}</div>
+    <div class="card-icon">${svc.icon}</div>
+    <h3 class="card-title">${svc.title}</h3>
+    <p class="card-desc">${svc.shortDesc}</p>
+    <span class="card-cta">
+      Ver detalles
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <path d="M5 12h14M12 5l7 7-7 7"/>
+      </svg>
+    </span>
+  `;
+
+  // spotlight glow on hover
+  card.addEventListener('mousemove', e => {
+    const r = card.getBoundingClientRect();
+    card.style.setProperty('--mx', e.clientX - r.left);
+    card.style.setProperty('--my', e.clientY - r.top);
+  });
+
+  card.addEventListener('click', () => openPanel(card, svc));
+  card.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openPanel(card, svc); }
+  });
+
+  grid.appendChild(card);
+});
+
+/* ═══════════════════════════════════════════════
+   PANEL CONTENT BUILDER
+═══════════════════════════════════════════════ */
+function buildContent(svc) {
+  const titleHTML = svc.title.includes(svc.highlight)
+    ? svc.title.replace(svc.highlight, `<em>${svc.highlight}</em>`)
+    : svc.title;
+
+  return `
+    <p class="panel-category">${svc.category}</p>
+    <div class="panel-heading">
+      <div class="panel-icon">${svc.icon}</div>
+      <h2 class="panel-title">${titleHTML}</h2>
+    </div>
+    <div class="panel-tags">
+      ${svc.tags.map(t => `<span class="tag">${t}</span>`).join('')}
+    </div>
+    <div class="panel-divider"></div>
+    <p class="panel-desc">${svc.desc}</p>
+    <ul class="panel-bullets">
+      ${svc.bullets.map(b => `
+        <li>
+          <span class="bullet-mark" aria-hidden="true"></span>
+          <span>${b}</span>
+        </li>`).join('')}
+    </ul>
+    <div class="panel-footer">
+      <p>¿Necesitas este servicio?</p>
+      <a href="#contacto" class="btn-cta">
+        Solicitar cotización
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M5 12h14M12 5l7 7-7 7"/>
+        </svg>
+      </a>
+    </div>
+  `;
+}
+
+/* ═══════════════════════════════════════════════
+   FLIP MORPH
+═══════════════════════════════════════════════ */
+const overlay     = document.getElementById('overlay');
+const panel       = document.getElementById('panel');
+const panelContent = document.getElementById('panelContent');
+const closeBtn    = document.getElementById('panelClose');
+
+let activeCard  = null;
+let busy        = false;  // prevent double-firing
+
+const OPEN_DUR  = 450;  // ms
+const CLOSE_DUR = 380;  // ms
+const OPEN_EASE = 'cubic-bezier(0.4, 0, 0.2, 1)';
+const CLOSE_EASE = 'cubic-bezier(0.4, 0, 0.6, 1)';
+const CARD_RADIUS = 12;  // px — must match --r in CSS
+const PANEL_RADIUS = 20; // px — expanded panel radius
+
+function openPanel(card, svc) {
+  if (busy) return;
+  busy = true;
+
+  activeCard = card;
+
+  // ── FIRST: capture card's current position ──
+  const first = card.getBoundingClientRect();
+
+  // ── populate content (hidden) ──
+  panelContent.innerHTML = buildContent(svc);
+  panelContent.classList.remove('reveal');
+
+  // ── compute final panel dimensions ──
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const pw = Math.min(640, vw * 0.9);
+  const maxH = Math.round(vh * 0.88);
+  const pl = Math.round((vw - pw) / 2);
+  const pt = Math.round(vh * 0.06);
+
+  // ── show panel at final position (invisible) so we can measure ──
+  Object.assign(panel.style, {
+    display:    'block',
+    opacity:    '0',
+    top:        pt + 'px',
+    left:       pl + 'px',
+    width:      pw + 'px',
+    maxHeight:  maxH + 'px',
+    transform:  'none',
+    borderRadius: PANEL_RADIUS + 'px',
+    transition: 'none',
+    transformOrigin: 'top left',
+  });
+
+  // ── LAST: measure true final rect ──
+  panel.offsetHeight; // force layout
+  const last = panel.getBoundingClientRect();
+
+  // ── INVERT: compute transform that makes panel look like the card ──
+  const scaleX = first.width  / last.width;
+  const scaleY = first.height / last.height;
+  const tx     = first.left   - last.left;
+  const ty     = first.top    - last.top;
+
+  // Compensate border-radius for the scale so it visually matches the card
+  const compensatedRadius = CARD_RADIUS / Math.max(scaleX, scaleY);
+
+  panel.style.opacity     = '1';
+  panel.style.transform   = `translate(${tx}px, ${ty}px) scale(${scaleX}, ${scaleY})`;
+  panel.style.borderRadius = compensatedRadius + 'px';
+
+  // hide the source card so there's no duplicate
+  card.classList.add('card-ghost');
+
+  // fade in overlay
+  overlay.classList.add('active');
+
+  // lock body scroll
+  document.body.classList.add('panel-open');
+
+  // force reflow before starting animation
+  panel.offsetHeight;
+
+  // ── PLAY: animate to final state ──
+  panel.style.transition = [
+    `transform ${OPEN_DUR}ms ${OPEN_EASE}`,
+    `border-radius ${OPEN_DUR}ms ${OPEN_EASE}`,
+  ].join(', ');
+
+  panel.style.transform    = 'none';
+  panel.style.borderRadius = PANEL_RADIUS + 'px';
+
+  // reveal content after morph is well underway
+  setTimeout(() => {
+    panelContent.classList.add('reveal');
+    busy = false;
+  }, Math.round(OPEN_DUR * 0.62));
+}
+
+function closePanel() {
+  if (!activeCard || busy) return;
+  busy = true;
+
+  // hide content immediately
+  panelContent.classList.remove('reveal');
+
+  // ── get current panel position (no transform active) ──
+  const panelRect = panel.getBoundingClientRect();
+  const cardRect  = activeCard.getBoundingClientRect();
+
+  // ── compute reverse transform ──
+  const scaleX = cardRect.width  / panelRect.width;
+  const scaleY = cardRect.height / panelRect.height;
+  const tx     = cardRect.left   - panelRect.left;
+  const ty     = cardRect.top    - panelRect.top;
+
+  const compensatedRadius = CARD_RADIUS / Math.max(scaleX, scaleY);
+
+  panel.style.transition = [
+    `transform ${CLOSE_DUR}ms ${CLOSE_EASE}`,
+    `border-radius ${CLOSE_DUR}ms ${CLOSE_EASE}`,
+  ].join(', ');
+
+  panel.style.transform    = `translate(${tx}px, ${ty}px) scale(${scaleX}, ${scaleY})`;
+  panel.style.borderRadius = compensatedRadius + 'px';
+
+  // fade out overlay
+  overlay.classList.remove('active');
+  document.body.classList.remove('panel-open');
+
+  // cleanup after animation
+  function onDone(e) {
+    if (e.propertyName !== 'transform') return;
+    panel.removeEventListener('transitionend', onDone);
+
+    // restore ghost card
+    if (activeCard) {
+      activeCard.classList.remove('card-ghost');
+      activeCard = null;
+    }
+
+    // reset panel
+    panel.style.display = 'none';
+    panel.style.transform = 'none';
+    panel.style.transition = 'none';
+    busy = false;
+  }
+
+  panel.addEventListener('transitionend', onDone);
+}
+
+/* ═══════════════════════════════════════════════
+   CLOSE TRIGGERS
+═══════════════════════════════════════════════ */
+closeBtn.addEventListener('click', closePanel);
+overlay.addEventListener('click', closePanel);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closePanel(); });
+
+/* ═══════════════════════════════════════════════
+   SHADOW GROWTH during expansion
+   (Achieved via CSS box-shadow transition)
+═══════════════════════════════════════════════ */
+// The panel's box-shadow is defined in CSS and doesn't need JS —
+// it becomes visible as the panel scales up from 0→1, giving
+// a natural "depth emerging" effect.
+</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /correo.php
+Disallow: /*.php$
+
+Sitemap: https://ingsantamarta.cl/sitemap.xml

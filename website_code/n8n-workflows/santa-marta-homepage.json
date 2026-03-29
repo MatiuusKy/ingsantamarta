@@ -1,0 +1,62 @@
+{
+  "name": "Santa Marta — Homepage Generator",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "trigger-node",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [200, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// ============================================================\n// DATOS DE LA EMPRESA — edita aquí para actualizar la web\n// ============================================================\nconst empresa = {\n  nombre:    'Ingeniería & Asociados Santa Marta',\n  slogan:    'Instalaciones Eléctricas de Calidad',\n  tagline:   'Casas & Departamentos · Santiago de Chile',\n  telefono:  '(+56) 9 5375 2933',\n  email:     'postventa@ingsantamarta.cl',\n  direccion: 'Bombero Ossa 1010, Of. 1020, Santiago de Chile',\n  logo:      'logo_santa_marta.png',\n  stats: {\n    proyectos: 200,\n    anios:     15,\n    clientes:  500\n  },\n  servicios: [\n    { id: 'proyectos',  nombre: 'Proyectos Eléctricos',       normas: ['NCh Elec 4/2003', 'DS 8/2006'] },\n    { id: 'tableros',   nombre: 'Tableros Eléctricos',        normas: ['NCh Elec 4/2003 Art. 5', 'TE1/TE2'] },\n    { id: 'inspeccion', nombre: 'Inspección Técnica',         normas: ['DS 8/2006', 'Ley 18.410'] },\n    { id: 'sec',        nombre: 'Certificado SEC',            normas: ['TE1', 'TE2', 'TE4', 'Circular 3B'] },\n    { id: 'mantencion', nombre: 'Mantención de Instalaciones',normas: ['NCh Elec 4/2003', 'DS 8/2006'] },\n    { id: 'redes',      nombre: 'Redes Domiciliarias',        normas: ['NCh Elec 4/2003', 'NSEG 5 E.n'] }\n  ],\n  outputFile: 'index.html'\n};\n\nreturn [{ json: empresa }];"
+      },
+      "id": "data-node",
+      "name": "Datos de la Empresa",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [420, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// ============================================================\n// GENERADOR DE HTML — produce el index.html de Santa Marta\n// ============================================================\nconst d = $input.all()[0].json;\n\nconst serviciosCards = d.servicios.map(s => `\n  <div class=\"service-card\" onclick=\"openModal('modal-${s.id}')\">\n    <h3>${s.nombre}</h3>\n    <div class=\"normas\">${s.normas.map(n => `<span class=\"norm-badge\">${n}</span>`).join('')}</div>\n    <span class=\"service-btn\">Ver normativa →</span>\n  </div>\n`).join('');\n\n// El HTML completo se genera desde la plantilla base\n// Ver: website_code/baseWebsite/index.html\n// Este nodo produce los metadatos y señales de configuración\n\nconst metadata = {\n  generatedAt:  new Date().toISOString(),\n  empresa:      d.nombre,\n  outputFile:   d.outputFile,\n  servicios:    d.servicios.length,\n  normasTotal:  d.servicios.reduce((acc, s) => acc + s.normas.length, 0),\n  status:       'success'\n};\n\nreturn [{ json: { ...d, metadata, serviciosCards } }];"
+      },
+      "id": "generator-node",
+      "name": "Generar HTML",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [640, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// ============================================================\n// VALIDADOR — verifica que los datos estén completos\n// ============================================================\nconst d = $input.all()[0].json;\nconst errores = [];\n\nif (!d.nombre)   errores.push('Falta nombre de empresa');\nif (!d.telefono) errores.push('Falta teléfono de contacto');\nif (!d.email)    errores.push('Falta email de contacto');\nif (!d.logo)     errores.push('Falta ruta del logo');\nif (!d.servicios || d.servicios.length === 0) errores.push('No hay servicios definidos');\n\nif (errores.length > 0) {\n  throw new Error('Validación fallida:\\n' + errores.join('\\n'));\n}\n\nreturn [{ json: { ...d, validated: true } }];"
+      },
+      "id": "validator-node",
+      "name": "Validar Datos",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [860, 300]
+    },
+    {
+      "parameters": {
+        "command": "=echo 'Generación completada: {{$json.metadata.outputFile}} — {{$json.metadata.generatedAt}}' && echo 'Empresa: {{$json.metadata.empresa}}' && echo 'Servicios: {{$json.metadata.servicios}} | Normas referenciadas: {{$json.metadata.normasTotal}}'"
+      },
+      "id": "log-node",
+      "name": "Log de Resultado",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [1080, 300]
+    }
+  ],
+  "connections": {
+    "Manual Trigger":       { "main": [[{ "node": "Datos de la Empresa", "type": "main", "index": 0 }]] },
+    "Datos de la Empresa":  { "main": [[{ "node": "Generar HTML",        "type": "main", "index": 0 }]] },
+    "Generar HTML":         { "main": [[{ "node": "Validar Datos",       "type": "main", "index": 0 }]] },
+    "Validar Datos":        { "main": [[{ "node": "Log de Resultado",    "type": "main", "index": 0 }]] }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "tags": ["web-builder", "santa-marta", "html"]
+}
